@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.restaurant.dao.DishMapper">
+
+    <!-- 添加菜品 -->
+    <insert id="insert" parameterType="com.restaurant.entity.Dish">
+        INSERT INTO tb_dish (dish_name, category_id, price, description, image, status, calories, protein, fat, carbohydrate, create_time)
+        VALUES (#{dishName}, #{categoryId}, #{price}, #{description}, #{image}, #{status}, #{calories}, #{protein}, #{fat}, #{carbohydrate}, #{createTime})
+    </insert>
+
+    <!-- 删除菜品 -->
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM tb_dish WHERE dish_id = #{dishId}
+    </delete>
+
+    <!-- 更新菜品 -->
+    <update id="update" parameterType="com.restaurant.entity.Dish">
+        UPDATE tb_dish
+        SET dish_name = #{dishName},
+            category_id = #{categoryId},
+            price = #{price},
+            description = #{description},
+            image = #{image},
+            status = #{status},
+            calories = #{calories},
+            protein = #{protein},
+            fat = #{fat},
+            carbohydrate = #{carbohydrate}
+        WHERE dish_id = #{dishId}
+    </update>
+
+    <!-- 根据ID查询菜品 -->
+    <select id="selectById" parameterType="int" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        WHERE dish_id = #{dishId}
+    </select>
+
+    <!-- 查询所有上架菜品（分页） -->
+    <select id="selectAll" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        WHERE status = 1
+        ORDER BY dish_id ASC
+    </select>
+    
+    <!-- 查询所有菜品（后台管理，分页） -->
+    <select id="selectAllForAdmin" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        ORDER BY dish_id DESC
+    </select>
+    
+    <!-- 查询所有菜品总数 -->
+    <select id="selectCount" resultType="int">
+        SELECT COUNT(*) FROM tb_dish
+    </select>
+    
+    <!-- 根据条件查询菜品（分页） -->
+    <select id="selectByPage" parameterType="map" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        <where>
+            <if test="dishName != null and dishName != ''">
+                AND dish_name LIKE CONCAT('%', #{dishName}, '%')
+            </if>
+            <if test="categoryId != null and categoryId != ''">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY dish_id DESC
+    </select>
+    
+    <!-- 根据条件查询菜品总数 -->
+    <select id="selectCountByCondition" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM tb_dish
+        <where>
+            <if test="dishName != null and dishName != ''">
+                AND dish_name LIKE CONCAT('%', #{dishName}, '%')
+            </if>
+            <if test="categoryId != null and categoryId != ''">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据分类ID查询菜品 -->
+    <select id="selectByCategoryId" parameterType="int" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        WHERE category_id = #{categoryId} AND status = 1
+        ORDER BY dish_id ASC
+    </select>
+
+    <!-- 根据状态查询菜品 -->
+    <select id="selectByStatus" parameterType="int" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        WHERE status = #{status}
+        ORDER BY dish_id ASC
+    </select>
+
+    <!-- 更新菜品状态 -->
+    <update id="updateStatus">
+        UPDATE tb_dish
+        SET status = #{status}
+        WHERE dish_id = #{dishId}
+    </update>
+
+    <!-- 根据菜品名称模糊查询 -->
+    <select id="selectByName" parameterType="string" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        WHERE dish_name LIKE CONCAT('%', #{dishName}, '%') AND status = 1
+        ORDER BY dish_id ASC
+    </select>
+
+    <!-- 根据热量范围查询菜品 -->
+    <select id="selectByNutritionRange" resultType="com.restaurant.entity.Dish">
+        SELECT dish_id as dishId, dish_name as dishName, category_id as categoryId, price, description, image, status, calories, protein, fat, carbohydrate, create_time as createTime
+        FROM tb_dish
+        WHERE calories BETWEEN #{minCalories} AND #{maxCalories} AND status = 1
+        ORDER BY calories ASC
+    </select>
+</mapper>

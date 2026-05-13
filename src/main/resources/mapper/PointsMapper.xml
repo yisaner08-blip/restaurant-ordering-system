@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.restaurant.dao.PointsMapper">
+
+    <!-- 添加积分记录 -->
+    <insert id="insert" parameterType="com.restaurant.entity.Points">
+        INSERT INTO tb_points (user_id, points_change, change_type, record_time, remark)
+        VALUES (#{userId}, #{pointsChange}, #{changeType}, #{recordTime}, #{remark})
+    </insert>
+
+    <!-- 删除积分记录 -->
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM tb_points WHERE record_id = #{recordId}
+    </delete>
+
+    <!-- 更新积分记录 -->
+    <update id="update" parameterType="com.restaurant.entity.Points">
+        UPDATE tb_points
+        SET user_id = #{userId},
+            points_change = #{pointsChange},
+            change_type = #{changeType},
+            record_time = #{recordTime},
+            remark = #{remark}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <!-- 根据ID查询积分记录 -->
+    <select id="selectById" parameterType="int" resultType="com.restaurant.entity.Points">
+        SELECT record_id as recordId, user_id as userId, points_change as pointsChange, 
+               change_type as changeType, record_time as recordTime, remark
+        FROM tb_points
+        WHERE record_id = #{recordId}
+    </select>
+
+    <!-- 根据用户ID查询积分记录 -->
+    <select id="selectByUserId" parameterType="int" resultType="com.restaurant.entity.Points">
+        SELECT record_id as recordId, user_id as userId, points_change as pointsChange, 
+               change_type as changeType, record_time as recordTime, remark
+        FROM tb_points
+        WHERE user_id = #{userId}
+        ORDER BY record_time DESC
+    </select>
+
+    <!-- 查询用户总积分 -->
+    <select id="selectTotalPointsByUserId" parameterType="int" resultType="int">
+        SELECT SUM(points_change) as totalPoints
+        FROM tb_points
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 根据记录类型查询积分记录 -->
+    <select id="selectByChangeType" resultType="com.restaurant.entity.Points">
+        SELECT record_id as recordId, user_id as userId, points_change as pointsChange, 
+               change_type as changeType, record_time as recordTime, remark
+        FROM tb_points
+        WHERE user_id = #{userId} AND change_type = #{changeType}
+        ORDER BY record_time DESC
+    </select>
+
+    <!-- 查询用户今日签到记录 -->
+    <select id="selectTodaySignIn" resultType="com.restaurant.entity.Points">
+        SELECT record_id as recordId, user_id as userId, points_change as pointsChange,
+               change_type as changeType, record_time as recordTime, remark
+        FROM tb_points
+        WHERE user_id = #{userId} AND change_type = 2
+        AND CONVERT(varchar(10), record_time, 120) = CONVERT(varchar(10), #{signDate}, 120)
+    </select>
+
+    <!-- 查询用户近N天签到记录 -->
+    <select id="selectRecentSignIns" resultType="com.restaurant.entity.Points">
+        SELECT record_id as recordId, user_id as userId, points_change as pointsChange,
+               change_type as changeType, record_time as recordTime, remark
+        FROM tb_points
+        WHERE user_id = #{userId} AND change_type = 2
+        AND record_time >= DATEADD(day, -#{days}, GETDATE())
+        ORDER BY record_time DESC
+    </select>
+</mapper>

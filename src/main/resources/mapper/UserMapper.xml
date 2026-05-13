@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.restaurant.dao.UserMapper">
+
+    <!-- 添加用户 -->
+    <insert id="insert" parameterType="com.restaurant.entity.User">
+        INSERT INTO tb_user (username, password, phone, email, create_time, user_type, points, level)
+        VALUES (#{username}, #{password}, #{phone}, #{email}, #{createTime}, #{userType}, #{points}, #{level})
+    </insert>
+
+    <!-- 删除用户 -->
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM tb_user WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 更新用户 -->
+    <update id="update" parameterType="com.restaurant.entity.User">
+        UPDATE tb_user
+        SET username = #{username},
+            password = #{password},
+            phone = #{phone},
+            email = #{email},
+            user_type = #{userType},
+            points = #{points},
+            level = #{level}
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 根据ID查询用户 -->
+    <select id="selectById" parameterType="int" resultType="com.restaurant.entity.User">
+        SELECT user_id as userId, username, password, phone, email, create_time as createTime, user_type as userType, points, level
+        FROM tb_user
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 根据用户名查询用户 -->
+    <select id="selectByUsername" parameterType="string" resultType="com.restaurant.entity.User">
+        SELECT user_id as userId, username, password, phone, email, create_time as createTime, user_type as userType, points, level
+        FROM tb_user
+        WHERE username = #{username}
+    </select>
+
+    <!-- 查询所有用户 -->
+    <select id="selectAll" resultType="com.restaurant.entity.User">
+        SELECT user_id as userId, username, password, phone, email, create_time as createTime, user_type as userType, points, level
+        FROM tb_user
+        ORDER BY user_id ASC
+    </select>
+
+    <!-- 用户登录验证 -->
+    <select id="login" resultType="com.restaurant.entity.User">
+        SELECT user_id as userId, username, password, phone, email, create_time as createTime, user_type as userType, points, level
+        FROM tb_user
+        WHERE username = #{username} AND password = #{password}
+    </select>
+
+    <!-- 更新用户积分 -->
+    <update id="updatePoints">
+        UPDATE tb_user
+        SET points = points + #{points}
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 更新用户等级 -->
+    <update id="updateLevel">
+        UPDATE tb_user
+        SET level = #{level}
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

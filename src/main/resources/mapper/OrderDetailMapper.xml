@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.restaurant.dao.OrderDetailMapper">
+
+    <!-- 添加订单详情 -->
+    <insert id="insert" parameterType="com.restaurant.entity.OrderDetail">
+        INSERT INTO tb_order_detail (order_id, dish_id, dish_name, quantity, unit_price, subtotal)
+        VALUES (#{orderId}, #{dishId}, #{dishName}, #{quantity}, #{price}, #{subtotal})
+    </insert>
+
+    <!-- 删除订单详情 -->
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM tb_order_detail WHERE detail_id = #{detailId}
+    </delete>
+
+    <!-- 更新订单详情 -->
+    <update id="update" parameterType="com.restaurant.entity.OrderDetail">
+        UPDATE tb_order_detail
+        SET order_id = #{orderId},
+            dish_id = #{dishId},
+            dish_name = #{dishName},
+            quantity = #{quantity},
+            unit_price = #{price},
+            subtotal = #{subtotal}
+        WHERE detail_id = #{detailId}
+    </update>
+
+    <!-- 根据ID查询订单详情 -->
+    <select id="selectById" parameterType="int" resultType="com.restaurant.entity.OrderDetail">
+        SELECT detail_id as detailId, order_id as orderId, dish_id as dishId, dish_name as dishName, quantity, unit_price as price, subtotal
+        FROM tb_order_detail
+        WHERE detail_id = #{detailId}
+    </select>
+
+    <!-- 根据订单ID查询订单详情 -->
+    <select id="selectByOrderId" parameterType="int" resultType="com.restaurant.entity.OrderDetail">
+        SELECT detail_id as detailId, order_id as orderId, dish_id as dishId, dish_name as dishName, quantity, unit_price as price, subtotal
+        FROM tb_order_detail
+        WHERE order_id = #{orderId}
+        ORDER BY detail_id ASC
+    </select>
+
+    <!-- 根据菜品ID查询订单详情 -->
+    <select id="selectByDishId" parameterType="int" resultType="com.restaurant.entity.OrderDetail">
+        SELECT detail_id as detailId, order_id as orderId, dish_id as dishId, dish_name as dishName, quantity, unit_price as price, subtotal
+        FROM tb_order_detail
+        WHERE dish_id = #{dishId}
+        ORDER BY detail_id ASC
+    </select>
+</mapper>

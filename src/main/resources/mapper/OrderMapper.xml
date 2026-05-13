@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.restaurant.dao.OrderMapper">
+
+    <!-- 添加订单 -->
+    <insert id="insert" parameterType="com.restaurant.entity.Order" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO tb_order (order_no, user_id, table_id, order_status, total_amount, create_time, payment_method, pay_time, remark)
+        VALUES (#{orderNo}, #{userId}, #{tableId}, #{orderStatus}, #{totalAmount}, #{createTime}, #{paymentMethod}, #{payTime}, #{remark})
+    </insert>
+
+    <!-- 删除订单 -->
+    <delete id="deleteById" parameterType="int">
+        DELETE FROM tb_order WHERE order_id = #{orderId}
+    </delete>
+
+    <!-- 更新订单 -->
+    <update id="update" parameterType="com.restaurant.entity.Order">
+        UPDATE tb_order
+        SET user_id = #{userId},
+            table_id = #{tableId},
+            order_status = #{orderStatus},
+            total_amount = #{totalAmount},
+            payment_method = #{paymentMethod},
+            pay_time = #{payTime},
+            remark = #{remark}
+        WHERE order_id = #{orderId}
+    </update>
+
+    <!-- 根据ID查询订单 -->
+    <select id="selectById" parameterType="int" resultType="com.restaurant.entity.Order">
+        SELECT o.order_id as orderId, o.order_no as orderNo, o.user_id as userId, o.table_id as tableId, 
+               o.order_status as orderStatus, o.total_amount as totalAmount, o.create_time as createTime, 
+               o.payment_method as paymentMethod, o.pay_time as payTime, o.remark,
+               u.username as userName, t.table_no as tableNo
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.user_id
+        LEFT JOIN tb_table t ON o.table_id = t.table_id
+        WHERE o.order_id = #{orderId}
+    </select>
+
+    <!-- 查询所有订单 -->
+    <select id="selectAll" resultType="com.restaurant.entity.Order">
+        SELECT o.order_id as orderId, o.order_no as orderNo, o.user_id as userId, o.table_id as tableId, 
+               o.order_status as orderStatus, o.total_amount as totalAmount, o.create_time as createTime, 
+               o.payment_method as paymentMethod, o.pay_time as payTime, o.remark,
+               u.username as userName, t.table_no as tableNo
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.user_id
+        LEFT JOIN tb_table t ON o.table_id = t.table_id
+        ORDER BY o.order_id DESC
+    </select>
+    
+    <!-- 根据条件分页查询订单 -->
+    <select id="selectByPage" parameterType="map" resultType="com.restaurant.entity.Order">
+        SELECT o.order_id as orderId, o.order_no as orderNo, o.user_id as userId, o.table_id as tableId, 
+               o.order_status as orderStatus, o.total_amount as totalAmount, o.create_time as createTime, 
+               o.payment_method as paymentMethod, o.pay_time as payTime, o.remark,
+               u.username as userName, t.table_no as tableNo
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.user_id
+        LEFT JOIN tb_table t ON o.table_id = t.table_id
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="userId != null and userId != ''">
+                AND o.user_id = #{userId}
+            </if>
+            <if test="orderStatus != null and orderStatus != ''">
+                AND o.order_status = #{orderStatus}
+            </if>
+            <if test="startTime != null">
+                AND o.create_time <![CDATA[>=]]> #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND o.create_time <![CDATA[<=]]> #{endTime}
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+    
+    <!-- 根据条件查询订单总数 -->
+    <select id="selectCountByCondition" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_order o
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="userId != null and userId != ''">
+                AND o.user_id = #{userId}
+            </if>
+            <if test="orderStatus != null and orderStatus != ''">
+                AND o.order_status = #{orderStatus}
+            </if>
+            <if test="startTime != null">
+                AND o.create_time <![CDATA[>=]]> #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND o.create_time <![CDATA[<=]]> #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据用户ID查询订单 -->
+    <select id="selectByUserId" parameterType="int" resultType="com.restaurant.entity.Order">
+        SELECT o.order_id as orderId, o.order_no as orderNo, o.user_id as userId, o.table_id as tableId, 
+               o.order_status as orderStatus, o.total_amount as totalAmount, o.create_time as createTime, 
+               o.payment_method as paymentMethod, o.pay_time as payTime, o.remark,
+               u.username as userName, t.table_no as tableNo
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.user_id
+        LEFT JOIN tb_table t ON o.table_id = t.table_id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 根据餐桌ID查询订单 -->
+    <select id="selectByTableId" parameterType="int" resultType="com.restaurant.entity.Order">
+        SELECT o.order_id as orderId, o.order_no as orderNo, o.user_id as userId, o.table_id as tableId, 
+               o.order_status as orderStatus, o.total_amount as totalAmount, o.create_time as createTime, 
+               o.payment_method as paymentMethod, o.pay_time as payTime, o.remark,
+               u.username as userName, t.table_no as tableNo
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.user_id
+        LEFT JOIN tb_table t ON o.table_id = t.table_id
+        WHERE o.table_id = #{tableId}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 根据状态查询订单 -->
+    <select id="selectByStatus" parameterType="int" resultType="com.restaurant.entity.Order">
+        SELECT o.order_id as orderId, o.order_no as orderNo, o.user_id as userId, o.table_id as tableId, 
+               o.order_status as orderStatus, o.total_amount as totalAmount, o.create_time as createTime, 
+               o.payment_method as paymentMethod, o.pay_time as payTime, o.remark,
+               u.username as userName, t.table_no as tableNo
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.user_id
+        LEFT JOIN tb_table t ON o.table_id = t.table_id
+        WHERE o.order_status = #{orderStatus}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 更新订单状态 -->
+    <update id="updateStatus">
+        UPDATE tb_order
+        SET order_status = #{orderStatus}
+        WHERE order_id = #{orderId}
+    </update>
+
+    <!-- 根据日期范围查询订单 -->
+    <select id="selectByDateRange" resultType="com.restaurant.entity.Order">
+        SELECT o.order_id as orderId, o.order_no as orderNo, o.user_id as userId, o.table_id as tableId, 
+               o.order_status as orderStatus, o.total_amount as totalAmount, o.create_time as createTime, 
+               o.payment_method as paymentMethod, o.pay_time as payTime, o.remark,
+               u.username as userName, t.table_no as tableNo
+        FROM tb_order o
+        LEFT JOIN tb_user u ON o.user_id = u.user_id
+        LEFT JOIN tb_table t ON o.table_id = t.table_id
+        WHERE o.create_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <!-- 获取指定日期的营收总额（已支付订单） -->
+    <select id="selectDailyRevenue" resultType="java.math.BigDecimal">
+        SELECT SUM(total_amount)
+        FROM tb_order
+        WHERE order_status = 1 
+          AND CONVERT(DATE, create_time) = CONVERT(DATE, #{date})
+    </select>
+</mapper>
